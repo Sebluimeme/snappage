@@ -18,7 +18,7 @@ interface ChatPanelProps {
   input: string;
   isLoading: boolean;
   onInputChange: (value: string) => void;
-  onSubmit: () => void;
+  onSubmit: (overrideText?: string) => void;
 }
 
 export function ChatPanel({
@@ -32,7 +32,7 @@ export function ChatPanel({
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, isLoading]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -55,7 +55,7 @@ export function ChatPanel({
       {/* Messages */}
       <ScrollArea className="flex-1">
         <div className="p-4 space-y-4">
-          {messages.length === 0 && (
+          {messages.length === 0 && !isLoading && (
             <div className="flex flex-col items-center justify-center h-48 text-center space-y-3">
               <div className="w-12 h-12 rounded-full bg-violet-600/20 flex items-center justify-center">
                 <Sparkles className="w-6 h-6 text-violet-400" />
@@ -65,7 +65,8 @@ export function ChatPanel({
                   Décris ta landing page
                 </p>
                 <p className="text-zinc-500 text-xs mt-1">
-                  Ex: &quot;Une landing page pour une app SaaS de gestion RH, moderne, couleurs bleues, CTA freemium&quot;
+                  Ex: &quot;Une landing page pour une app SaaS de gestion RH,
+                  moderne, couleurs bleues, CTA freemium&quot;
                 </p>
               </div>
             </div>
@@ -96,7 +97,9 @@ export function ChatPanel({
             <div className="flex justify-start">
               <div className="bg-zinc-800 border border-zinc-700 rounded-xl rounded-bl-sm px-4 py-2.5 flex items-center gap-2">
                 <Loader2 className="w-4 h-4 text-violet-400 animate-spin" />
-                <span className="text-zinc-400 text-sm">Génération en cours...</span>
+                <span className="text-zinc-400 text-sm">
+                  Génération en cours...
+                </span>
               </div>
             </div>
           )}
@@ -117,7 +120,7 @@ export function ChatPanel({
             disabled={isLoading}
           />
           <Button
-            onClick={onSubmit}
+            onClick={() => onSubmit()}
             disabled={isLoading || !input.trim()}
             size="icon"
             className="h-10 w-10 shrink-0"
